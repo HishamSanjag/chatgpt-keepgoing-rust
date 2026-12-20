@@ -551,3 +551,47 @@ fn updater_parses_static_manifest_and_github_release_json() {
     assert_eq!(res2.sha256, "deadbeef");
     assert!(res2.download_url.ends_with(".exe"));
 }
+
+#[test]
+fn updater_build_apply_script_includes_backup_swap_rollback_and_relaunch() {
+    use std::path::Path;
+    let script = updater::build_apply_script(
+        4242,
+        Path::new(r"C:\Users\demo\AppData\Local\AutoResume\updates\gpt-keepgoing-v0.2.0.exe"),
+        Path::new(r"C:\Apps\gpt-keepgoing.exe"),
+    );
+    assert!(script.contains("set \"PID=4242\""));
+    assert!(script.contains("tasklist /FI \"PID eq %PID%\""));
+    assert!(script.contains("copy /y \"%TARGET%\" \"%BACKUP%\""));
+    assert!(script.contains("copy /y \"%STAGED%\" \"%TARGET%\""));
+    assert!(script.contains(":rollback"));
+    assert!(script.contains("start \"\" \"%TARGET%\""));
+    assert!(script.contains("del /f /q \"%~f0\""));
+}
+
+#[test]
+fn updater_validate_staged_path_blocks_traversal_and_non_exe() {
+    let tmp = std::env::temp_dir().join("gpt_kg_test_upd_validate");
+    let _ = std::fs::remove_dir_all(&tmp);
+    let allowed = tmp.join("updates");
+    let outside = tmp.join("outside");
+    std::fs::create_dir_all(&allowed).unwrap();
+    std::fs::create_dir_all(&outside).unwrap();
+
+    let good_exe = allowed.join("gpt-keepgoing-v0.2.0.exe");
+    std::fs::write(&good_exe, b"MZ").unwrap();
+    assert!(updater::validate_staged_update_path_in(&good_exe, &allowed).is_ok());
+
+    let bad_ext = allowed.join("not-an-exe.cmd");
+    std::fs::write(&bad_ext, b"echo hi").unwrap();
+    assert!(updater::validate_staged_update_path_in(&bad_ext, &allowed).is_err());
+
+    let outside_exe = outside.join("evil.exe");
+    std::fs::write(&outside_exe, b"MZ").unwrap();
+    assert!(updater::validate_staged_update_path_in(&outside_exe, &allowed).is_err());
+
+    let traversal = allowed.join("..").join("outside").join("evil.exe");
+    assert!(updater::validate_staged_update_path_in(&traversal, &allowed).is_err());
+
+    let _ = std::fs::remove_dir_all(&tmp);
+}

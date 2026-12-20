@@ -1,6 +1,6 @@
 [package]
 name = "gpt-keepgoing"
-version = "1.0.0"
+version = "0.1.0"
 edition = "2021"
 description = "Auto-continue assistant for the ChatGPT Windows desktop app"
 authors = ["GPT KeepGoing Contributors"]

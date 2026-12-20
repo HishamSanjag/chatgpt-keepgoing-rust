@@ -26,6 +26,7 @@ struct AppState {
 
 #[derive(Serialize)]
 struct InitialState {
+    app_version: String,
     config: Config,
     autostart_enabled: bool,
     languages: Vec<LanguageInfo>,
@@ -37,6 +38,7 @@ struct InitialState {
 fn get_initial_state(state: State<'_, AppState>) -> InitialState {
     let view = state.scheduler.view();
     InitialState {
+        app_version: updater::APP_VERSION.to_string(),
         config: view.config,
         autostart_enabled: autostart::is_enabled(),
         languages: i18n::languages(),
@@ -156,6 +158,18 @@ fn open_updates_folder() -> Result<(), String> {
             .spawn()
             .map_err(|e| e.to_string())?;
     }
+    Ok(())
+}
+
+#[tauri::command]
+fn apply_update(
+    saved_path: String,
+    app: AppHandle,
+    state: State<'_, AppState>,
+) -> Result<(), String> {
+    updater::spawn_apply_and_restart(&saved_path)?;
+    state.scheduler.send(EngineCmd::Stop);
+    app.exit(0);
     Ok(())
 }
 
@@ -359,6 +373,7 @@ fn main() {
             set_update_manifest_url,
             check_for_updates,
             download_update,
+            apply_update,
             open_updates_folder,
             act_now,
             check_now,

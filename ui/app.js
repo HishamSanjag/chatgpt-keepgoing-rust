@@ -32,11 +32,13 @@ const STRINGS = {
     lbl_updates: "Updates",
     btn_check_updates: "Check for updates",
     btn_download_update: "Download update",
+    btn_install_update: "Install & restart",
     btn_open_updates: "Open downloads",
     upd_checking: "Checking for updates…",
     upd_up_to_date: "Up to date (v{ver}).",
     upd_available: "Update available: v{ver}.",
     upd_downloading: "Downloading and verifying SHA-256…",
+    upd_installing: "Installing update and restarting…",
     upd_downloaded: "Saved to {path} (SHA-256 verified).",
     upd_downloaded_unverified: "Saved to {path} (no checksum provided).",
     upd_feed_placeholder: "Optional public latest.json URL (HTTPS)",
@@ -124,11 +126,13 @@ const STRINGS = {
     lbl_updates: "更新",
     btn_check_updates: "检查更新",
     btn_download_update: "下载更新",
+    btn_install_update: "安装并重启",
     btn_open_updates: "打开下载目录",
     upd_checking: "正在检查更新…",
     upd_up_to_date: "已是最新版本（v{ver}）。",
     upd_available: "发现新版本：v{ver}。",
     upd_downloading: "正在下载并校验 SHA-256…",
+    upd_installing: "正在安装更新并重启…",
     upd_downloaded: "已保存至 {path}（SHA-256 已校验）。",
     upd_downloaded_unverified: "已保存至 {path}（未提供校验和）。",
     upd_feed_placeholder: "可选的公开 latest.json 地址（HTTPS）",
@@ -216,11 +220,13 @@ const STRINGS = {
     lbl_updates: "アップデート",
     btn_check_updates: "更新を確認",
     btn_download_update: "更新をダウンロード",
+    btn_install_update: "インストールして再起動",
     btn_open_updates: "フォルダーを開く",
     upd_checking: "更新を確認中…",
     upd_up_to_date: "最新バージョンです（v{ver}）。",
     upd_available: "新しいバージョンがあります：v{ver}。",
     upd_downloading: "ダウンロードと SHA-256 検証中…",
+    upd_installing: "更新をインストールして再起動中…",
     upd_downloaded: "保存完了：{path}（SHA-256 検証済）。",
     upd_downloaded_unverified: "保存完了：{path}（チェックサムなし）。",
     upd_feed_placeholder: "公開 latest.json URL（任意・HTTPS）",
@@ -308,11 +314,13 @@ const STRINGS = {
     lbl_updates: "업데이트",
     btn_check_updates: "업데이트 확인",
     btn_download_update: "업데이트 다운로드",
+    btn_install_update: "설치 및 재시작",
     btn_open_updates: "다운로드 폴더 열기",
     upd_checking: "업데이트 확인 중…",
     upd_up_to_date: "최신 버전입니다 (v{ver}).",
     upd_available: "새 버전 사용 가능: v{ver}.",
     upd_downloading: "다운로드 및 SHA-256 검증 중…",
+    upd_installing: "업데이트 설치 및 재시작 중…",
     upd_downloaded: "저장됨: {path} (SHA-256 검증 완료).",
     upd_downloaded_unverified: "저장됨: {path} (체크섬 없음).",
     upd_feed_placeholder: "선택 사항: 공개 latest.json URL (HTTPS)",
@@ -400,11 +408,13 @@ const STRINGS = {
     lbl_updates: "Updates",
     btn_check_updates: "Nach Updates suchen",
     btn_download_update: "Update herunterladen",
+    btn_install_update: "Installieren & neu starten",
     btn_open_updates: "Downloads öffnen",
     upd_checking: "Suche nach Updates…",
     upd_up_to_date: "Aktuell (v{ver}).",
     upd_available: "Update verfügbar: v{ver}.",
     upd_downloading: "Lade herunter und prüfe SHA-256…",
+    upd_installing: "Update wird installiert und neu gestartet…",
     upd_downloaded: "Gespeichert unter {path} (SHA-256 geprüft).",
     upd_downloaded_unverified: "Gespeichert unter {path} (keine Prüfsumme).",
     upd_feed_placeholder: "Optionale öffentliche latest.json-URL (HTTPS)",
@@ -492,11 +502,13 @@ const STRINGS = {
     lbl_updates: "Mises à jour",
     btn_check_updates: "Vérifier les mises à jour",
     btn_download_update: "Télécharger la mise à jour",
+    btn_install_update: "Installer et redémarrer",
     btn_open_updates: "Ouvrir les téléchargements",
     upd_checking: "Vérification des mises à jour…",
     upd_up_to_date: "À jour (v{ver}).",
     upd_available: "Mise à jour disponible : v{ver}.",
     upd_downloading: "Téléchargement et vérification SHA-256…",
+    upd_installing: "Installation et redémarrage…",
     upd_downloaded: "Enregistré dans {path} (SHA-256 vérifié).",
     upd_downloaded_unverified: "Enregistré dans {path} (sans somme de contrôle).",
     upd_feed_placeholder: "URL publique latest.json optionnelle (HTTPS)",
@@ -584,11 +596,13 @@ const STRINGS = {
     lbl_updates: "Aggiornamenti",
     btn_check_updates: "Controlla aggiornamenti",
     btn_download_update: "Scarica aggiornamento",
+    btn_install_update: "Installa e riavvia",
     btn_open_updates: "Apri download",
     upd_checking: "Controllo aggiornamenti…",
     upd_up_to_date: "Aggiornato (v{ver}).",
     upd_available: "Aggiornamento disponibile: v{ver}.",
     upd_downloading: "Download e verifica SHA-256…",
+    upd_installing: "Installazione e riavvio…",
     upd_downloaded: "Salvato in {path} (SHA-256 verificato).",
     upd_downloaded_unverified: "Salvato in {path} (nessun checksum).",
     upd_feed_placeholder: "URL pubblico latest.json opzionale (HTTPS)",
@@ -699,6 +713,7 @@ const state = {
   sidebarGroups: [],
   resetAt: null,
   latestUpdate: null,
+  downloadedUpdatePath: "",
 };
 
 function t(key, vars = {}) {
@@ -1145,6 +1160,9 @@ async function init() {
     state.config = initial.config;
     state.lang = initial.config.language || "en";
     state.logs = initial.logs || [];
+    if (initial.app_version) {
+      document.getElementById("app-version").textContent = `v${initial.app_version}`;
+    }
 
     const langSelect = document.getElementById("lang-select");
     langSelect.innerHTML = "";
@@ -1268,6 +1286,7 @@ async function init() {
     const updActions = document.getElementById("update-actions");
     const btnCheckUpd = document.getElementById("btn-check-updates");
     const btnDlUpd = document.getElementById("btn-download-update");
+    const btnInstallUpd = document.getElementById("btn-install-update");
     const btnOpenUpd = document.getElementById("btn-open-updates");
 
     btnCheckUpd.addEventListener("click", async () => {
@@ -1276,7 +1295,9 @@ async function init() {
       updStatus.textContent = t("upd_checking");
       updStatus.classList.remove("hidden");
       updActions.classList.add("hidden");
+      btnInstallUpd.classList.add("hidden");
       btnOpenUpd.classList.add("hidden");
+      state.downloadedUpdatePath = "";
       try {
         // Persist any edited feed URL before checking
         if (feedInput.value.trim() !== (state.config?.update_manifest_url || "")) {
@@ -1318,10 +1339,13 @@ async function init() {
           expectedSha256: state.latestUpdate.sha256 || "",
         });
         if (res.ok) {
+          state.downloadedUpdatePath = res.saved_path;
           updStatus.className = "update-status ok small";
           updStatus.textContent = res.verified
             ? t("upd_downloaded", { path: res.saved_path })
             : t("upd_downloaded_unverified", { path: res.saved_path });
+          btnDlUpd.classList.add("hidden");
+          btnInstallUpd.classList.remove("hidden");
           btnOpenUpd.classList.remove("hidden");
         } else {
           updStatus.className = "update-status err small";
@@ -1332,6 +1356,20 @@ async function init() {
         updStatus.textContent = String(err);
       } finally {
         btnDlUpd.disabled = false;
+      }
+    });
+
+    btnInstallUpd.addEventListener("click", async () => {
+      if (!state.downloadedUpdatePath) return;
+      btnInstallUpd.disabled = true;
+      updStatus.className = "update-status ok small";
+      updStatus.textContent = t("upd_installing");
+      try {
+        await invoke("apply_update", { savedPath: state.downloadedUpdatePath });
+      } catch (err) {
+        updStatus.className = "update-status err small";
+        updStatus.textContent = String(err);
+        btnInstallUpd.disabled = false;
       }
     });
 

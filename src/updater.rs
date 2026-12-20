@@ -600,3 +600,104 @@ pub fn download_and_verify_update(download_url: &str, expected_sha256: &str) -> 
         error: String::new(),
     }
 }
+
+/// Validate that a staged update executable exists, has a `.exe` extension,
+/// and resides strictly inside `updates_dir()` (prevents path traversal).
+pub fn validate_staged_update_path(path: &Path) -> Result<PathBuf, String> {
+    validate_staged_update_path_in(path, &updates_dir())
+}
+
+pub fn validate_staged_update_path_in(path: &Path, allowed_dir: &Path) -> Result<PathBuf, String> {
+    let ext_ok = path
+        .extension()
+        .and_then(|e| e.to_str())
+        .map(|e| e.eq_ignore_ascii_case("exe"))
+        .unwrap_or(false);
+    if !ext_ok {
+        return Err("Staged update must be a .exe file.".to_string());
+    }
+    let canon_file = fs::canonicalize(path)
+        .map_err(|_| "Staged update file does not exist.".to_string())?;
+    let canon_dir = fs::canonicalize(allowed_dir)
+        .map_err(|_| "Updates directory is inaccessible.".to_string())?;
+    if !canon_file.starts_with(&canon_dir) || !canon_file.is_file() {
+        return Err("Staged update must reside strictly inside the updates directory.".to_string());
+    }
+    Ok(canon_file)
+}
+
+/// Build the detached Windows `.cmd` helper script that waits for `pid` to exit,
+/// backs up `target_exe`, replaces it with `staged_exe` (rolling back on error),
+/// launches the updated executable, and cleans up temporary files and itself.
+pub fn build_apply_script(pid: u32, staged_exe: &Path, target_exe: &Path) -> String {
+    let staged = staged_exe.to_string_lossy();
+    let target = target_exe.to_string_lossy();
+    let bak = format!("{target}.bak");
+    let lines = [
+        "@echo off",
+        "setlocal",
+        &format!("set \"PID={pid}\""),
+        &format!("set \"STAGED={staged}\""),
+        &format!("set \"TARGET={target}\""),
+        &format!("set \"BACKUP={bak}\""),
+        "set /a TRIES=0",
+        ":wait_loop",
+        "tasklist /FI \"PID eq %PID%\" 2>NUL | find /I \"%PID%\" >NUL",
+        "if errorlevel 1 goto do_swap",
+        "set /a TRIES+=1",
+        "if %TRIES% GEQ 30 goto do_swap",
+        "timeout /t 1 /nobreak >NUL",
+        "goto wait_loop",
+        ":do_swap",
+        "if exist \"%BACKUP%\" del /f /q \"%BACKUP%\" >NUL 2>&1",
+        "copy /y \"%TARGET%\" \"%BACKUP%\" >NUL 2>&1",
+        "copy /y \"%STAGED%\" \"%TARGET%\" >NUL 2>&1",
+        "if errorlevel 1 goto rollback",
+        "del /f /q \"%BACKUP%\" >NUL 2>&1",
+        "del /f /q \"%STAGED%\" >NUL 2>&1",
+        "start \"\" \"%TARGET%\"",
+        "goto cleanup",
+        ":rollback",
+        "if exist \"%BACKUP%\" copy /y \"%BACKUP%\" \"%TARGET%\" >NUL 2>&1",
+        "if exist \"%BACKUP%\" del /f /q \"%BACKUP%\" >NUL 2>&1",
+        "start \"\" \"%TARGET%\"",
+        ":cleanup",
+        "del /f /q \"%~f0\" >NUL 2>&1",
+    ];
+    format!("{}\r\n", lines.join("\r\n"))
+}
+
+/// Validate the staged update `.exe`, write `apply_update.cmd` into `updates_dir()`,
+/// and spawn it detached with `CREATE_NO_WINDOW`. The caller must exit right after.
+#[cfg(windows)]
+pub fn spawn_apply_and_restart(staged_path: &str) -> Result<(), String> {
+    use std::os::windows::process::CommandExt;
+
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+
+    let staged = validate_staged_update_path(Path::new(staged_path))?;
+    let target = std::env::current_exe()
+        .map_err(|e| format!("Failed to locate current executable: {e}"))?;
+    let pid = std::process::id();
+
+    let script = build_apply_script(pid, &staged, &target);
+    let script_path = updates_dir().join("apply_update.cmd");
+    fs::write(&script_path, script.as_bytes())
+        .map_err(|e| format!("Failed to write update helper script: {e}"))?;
+
+    Command::new("cmd.exe")
+        .args(["/C", &script_path.to_string_lossy()])
+        .creation_flags(CREATE_NO_WINDOW)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .map_err(|e| format!("Failed to launch update helper: {e}"))?;
+
+    Ok(())
+}
+
+#[cfg(not(windows))]
+pub fn spawn_apply_and_restart(_staged_path: &str) -> Result<(), String> {
+    Err("One-click update installation is only supported on Windows.".to_string())
+}

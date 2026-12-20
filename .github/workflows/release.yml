@@ -85,6 +85,7 @@ jobs:
         with:
           tag_name: ${{ steps.meta.outputs.tag }}
           name: GPT KeepGoing ${{ steps.meta.outputs.tag }}
+          prerelease: ${{ contains(steps.meta.outputs.tag, '-') }}
           generate_release_notes: true
           files: |
             dist/*.exe
