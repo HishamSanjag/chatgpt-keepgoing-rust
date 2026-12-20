@@ -1,0 +1,38 @@
+# Build artifacts
+/target/
+/gen/
+/dist/
+**/*.rs.bk
+*.pdb
+*.exe
+*.msi
+*.zip
+
+# Secrets, tokens, and credentials
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+*secret*
+*credentials*
+*.token
+*.auth.json
+
+# Private runtime data, configs, logs, and downloaded updates
+logs/
+updates/
+*.log
+*.jsonl
+config.json
+config.json.tmp
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo

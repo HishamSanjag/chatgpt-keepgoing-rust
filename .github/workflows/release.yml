@@ -1,0 +1,100 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v1.0.1)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve release tag & version
+        id: meta
+        shell: pwsh
+        run: |
+          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
+          if (-not $tag.StartsWith("v")) { $tag = "v$tag" }
+          $version = $tag.TrimStart("v")
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          Write-Host "Preparing release $tag (version $version)"
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+
+      - name: Run unit tests
+        run: cargo test --test core_tests -- --nocapture
+
+      - name: Build release executable
+        run: cargo build --release
+
+      - name: Package release assets, checksums, and latest.json
+        shell: pwsh
+        run: |
+          $tag = "${{ steps.meta.outputs.tag }}"
+          $version = "${{ steps.meta.outputs.version }}"
+          New-Item -ItemType Directory -Force -Path "dist" | Out-Null
+
+          $exeName = "gpt-keepgoing-$tag-windows-x64.exe"
+          $zipName = "gpt-keepgoing-$tag-windows-x64.zip"
+          $exePath = "dist/$exeName"
+          $zipPath = "dist/$zipName"
+
+          Copy-Item "target/release/gpt-keepgoing.exe" $exePath -Force
+          Compress-Archive -Path $exePath, "README.md" -DestinationPath $zipPath -Force
+
+          $exeHash = (Get-FileHash -Path $exePath -Algorithm SHA256).Hash.ToLower()
+          $zipHash = (Get-FileHash -Path $zipPath -Algorithm SHA256).Hash.ToLower()
+          @(
+            "$exeHash  $exeName"
+            "$zipHash  $zipName"
+          ) | Set-Content -Path "dist/SHA256SUMS.txt" -Encoding UTF8
+
+          $repo = "${{ github.repository }}"
+          $releaseUrl = "https://github.com/$repo/releases/tag/$tag"
+          $downloadUrl = "https://github.com/$repo/releases/download/$tag/$exeName"
+
+          $manifest = [ordered]@{
+            version      = $version
+            pub_date     = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+            download_url = $downloadUrl
+            sha256       = $exeHash
+            release_url  = $releaseUrl
+            notes        = "GPT KeepGoing $tag for Windows x64"
+          }
+          $manifest | ConvertTo-Json -Depth 4 | Set-Content -Path "dist/latest.json" -Encoding UTF8
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: GPT KeepGoing ${{ steps.meta.outputs.tag }}
+          generate_release_notes: true
+          files: |
+            dist/*.exe
+            dist/*.zip
+            dist/SHA256SUMS.txt
+            dist/latest.json
+
+      # OPTIONAL PUBLIC FEED MIRROR (if source repo stays private):
+      # To let everyone download updates without embedding any token in the binary:
+      # Option A: Make a separate public "releases-only" repository (e.g. HishamSanjaq/chatgpt-keepgoing-releases)
+      #           and upload dist/* + latest.json using a repository secret (RELEASE_MIRROR_TOKEN).
+      # Option B: Upload dist/* + latest.json to Cloudflare R2 / GitHub Pages on a public HTTPS URL
+      #           and configure that URL in the app's Update Feed setting.

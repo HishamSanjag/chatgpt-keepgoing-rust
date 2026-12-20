@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GPT KeepGoing</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32">
+            <rect x="2" y="2" width="28" height="28" rx="8" fill="#242429" stroke="#36363f" stroke-width="1.5" />
+            <polygon points="13,10 13,22 22.5,16" fill="#ededef" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 id="app-title">GPT KeepGoing</h1>
+          <span class="brand-sub" id="read-meta">Connecting to ChatGPT…</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <label class="switch-card" for="chk-auto">
+          <div class="switch-text">
+            <span class="switch-label" data-i18n="chk_auto">Auto continue</span>
+            <span class="switch-sub" id="auto-sub">Off</span>
+          </div>
+          <input type="checkbox" id="chk-auto" class="toggle-input" />
+          <span class="toggle-track"><span class="toggle-thumb"></span></span>
+        </label>
+
+        <div class="lang-picker">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+          <select id="lang-select" aria-label="Language"></select>
+        </div>
+      </div>
+    </header>
+
+    <!-- 2-Column Workspace -->
+    <main class="workspace">
+      <!-- LEFT COLUMN: Settings & Live Status -->
+      <div class="col-left">
+        <!-- Live Status & Reset Countdown -->
+        <section class="card hero-card" id="hero-card">
+          <div class="card-header">
+            <span class="eyebrow" data-i18n="lbl_status">Status</span>
+            <span class="pill pill-muted" id="phase-pill">—</span>
+          </div>
+          <div class="status-row">
+            <span class="status-dot" id="status-dot"></span>
+            <span class="status-title" id="status-text">—</span>
+          </div>
+          <div class="meta-pills">
+            <span class="pill pill-muted" id="goal-pill">—</span>
+            <span class="pill pill-muted hidden" id="open-thread-pill"></span>
+          </div>
+
+          <div class="reset-strip hidden" id="reset-strip">
+            <div class="reset-info">
+              <div class="reset-label" data-i18n="lbl_quota">Limit reset</div>
+              <div class="reset-detail" id="reset-detail">—</div>
+              <div class="reset-banner-msg" id="reset-banner-msg"></div>
+            </div>
+            <div class="countdown-box">
+              <span class="countdown-digits" id="countdown-digits">--:--:--</span>
+            </div>
+          </div>
+
+          <div class="alert-strip hidden" id="alert-strip">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            <span id="alert-text"></span>
+          </div>
+        </section>
+
+        <!-- Remaining Quota -->
+        <section class="card">
+          <div class="card-header">
+            <span class="eyebrow" data-i18n="lbl_balance">Remaining quota</span>
+            <span class="muted-text small" id="balance-observed"></span>
+          </div>
+          <div class="quota-grid">
+            <div class="quota-tile">
+              <div class="quota-tile-head">
+                <span class="quota-name" data-i18n="lbl_five_hour">5-hour</span>
+                <span class="quota-pct" id="bal-5h-pct">—</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="bal-5h-bar" style="width: 0%"></div>
+              </div>
+              <div class="quota-reset" id="bal-5h-reset">—</div>
+            </div>
+
+            <div class="quota-tile">
+              <div class="quota-tile-head">
+                <span class="quota-name" data-i18n="lbl_weekly">Weekly</span>
+                <span class="quota-pct" id="bal-wk-pct">—</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="bal-wk-bar" style="width: 0%"></div>
+              </div>
+              <div class="quota-reset" id="bal-wk-reset">—</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Settings & Controls -->
+        <section class="card settings-card">
+          <div class="card-header">
+            <span class="eyebrow" data-i18n="lbl_settings">Settings</span>
+          </div>
+
+          <div class="options-row">
+            <label class="checkbox-row">
+              <input type="checkbox" id="chk-follow" />
+              <span data-i18n="chk_follow">Follow the conversation that is open</span>
+            </label>
+            <label class="checkbox-row">
+              <input type="checkbox" id="chk-autostart" />
+              <span data-i18n="chk_autostart">Start with Windows</span>
+            </label>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="continue-text" data-i18n="lbl_continue_text">Continuation message</label>
+            <input type="text" id="continue-text" class="text-input" placeholder="Continue" />
+          </div>
+
+          <div class="action-buttons">
+            <button class="btn btn-primary" id="btn-act-now" data-i18n="btn_act_now">Continue now</button>
+            <button class="btn btn-secondary" id="btn-check-now" data-i18n="btn_check_now">Check now</button>
+            <button class="btn btn-ghost" id="btn-open-logs" data-i18n="btn_open_logs">Open log folder</button>
+          </div>
+
+          <div class="updates-block">
+            <div class="updates-head">
+              <span class="field-label"><span data-i18n="lbl_updates">Updates</span> · <span id="app-version" class="mono">v1.0.0</span></span>
+              <button class="btn btn-ghost btn-xs" id="btn-check-updates" data-i18n="btn_check_updates">Check for updates</button>
+            </div>
+            <div class="field-group">
+              <input type="url" id="update-manifest-url" class="text-input input-compact" placeholder="Optional public latest.json URL (HTTPS)" />
+            </div>
+            <div class="update-status muted-text small hidden" id="update-status"></div>
+            <div class="update-actions hidden" id="update-actions">
+              <button class="btn btn-primary btn-xs" id="btn-download-update" data-i18n="btn_download_update">Download update</button>
+              <button class="btn btn-ghost btn-xs hidden" id="btn-open-updates" data-i18n="btn_open_updates">Open downloads</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN: Followed Conversations & Activity Log -->
+      <div class="col-right">
+        <!-- Followed Conversations Manager -->
+        <section class="card watched-card">
+          <div class="card-header">
+            <div class="header-with-badge">
+              <span class="eyebrow" data-i18n="lbl_followed">Followed conversations</span>
+              <span class="count-badge" id="watched-count">0</span>
+            </div>
+            <div class="inline-actions">
+              <button class="btn btn-ghost btn-sm" id="btn-refresh" data-i18n="btn_refresh">Refresh</button>
+              <button class="btn btn-secondary btn-sm" id="btn-use-current" data-i18n="btn_add_current">+ Add current</button>
+            </div>
+          </div>
+
+          <div class="picker-row">
+            <select id="thread-select" class="select-full"></select>
+            <button class="btn btn-primary btn-sm" id="btn-add-selected" data-i18n="btn_add">+ Add</button>
+          </div>
+
+          <div class="watched-list" id="watched-list"></div>
+        </section>
+
+        <!-- Activity Log -->
+        <section class="card log-card">
+          <div class="card-header">
+            <span class="eyebrow" data-i18n="lbl_log">Last 20 log lines</span>
+            <span class="muted-text small" id="log-count">0</span>
+          </div>
+          <div class="log-feed" id="log-feed"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Confirmation Modal for Auto-Continue -->
+  <div class="modal-backdrop hidden" id="confirm-modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h2 id="confirm-title" data-i18n="confirm_title">Enable auto continue?</h2>
+      <p id="confirm-body" class="modal-body" data-i18n="confirm_body"></p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="confirm-cancel" data-i18n="confirm_cancel">Cancel</button>
+        <button class="btn btn-primary" id="confirm-ok" data-i18n="confirm_ok">I understand, enable</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
