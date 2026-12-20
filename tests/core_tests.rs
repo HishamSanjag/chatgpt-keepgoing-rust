@@ -535,12 +535,12 @@ fn updater_parses_static_manifest_and_github_release_json() {
 
     let gh = r#"{
         "tag_name": "v1.0.0",
-        "html_url": "https://github.com/HishamSanjaq/chatgpt-keepgoing-rust/releases/tag/v1.0.0",
+        "html_url": "https://github.com/HishamSanjag/chatgpt-keepgoing-rust/releases/tag/v1.0.0",
         "body": "Initial release",
         "assets": [
             {
                 "name": "gpt-keepgoing-v1.0.0-windows-x64.exe",
-                "browser_download_url": "https://github.com/HishamSanjaq/chatgpt-keepgoing-rust/releases/download/v1.0.0/gpt-keepgoing-v1.0.0-windows-x64.exe",
+                "browser_download_url": "https://github.com/HishamSanjag/chatgpt-keepgoing-rust/releases/download/v1.0.0/gpt-keepgoing-v1.0.0-windows-x64.exe",
                 "digest": "sha256:deadbeef"
             }
         ]

@@ -94,7 +94,7 @@ jobs:
 
       # OPTIONAL PUBLIC FEED MIRROR (if source repo stays private):
       # To let everyone download updates without embedding any token in the binary:
-      # Option A: Make a separate public "releases-only" repository (e.g. HishamSanjaq/chatgpt-keepgoing-releases)
+      # Option A: Make a separate public "releases-only" repository (e.g. HishamSanjag/chatgpt-keepgoing-releases)
       #           and upload dist/* + latest.json using a repository secret (RELEASE_MIRROR_TOKEN).
       # Option B: Upload dist/* + latest.json to Cloudflare R2 / GitHub Pages on a public HTTPS URL
       #           and configure that URL in the app's Update Feed setting.

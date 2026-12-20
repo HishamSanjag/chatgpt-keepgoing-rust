@@ -121,13 +121,13 @@ GPT KeepGoing includes a built-in update system (`src/updater.rs`) with **zero e
 - Uses Windows built-in `curl.exe` over HTTPS (no extra Cargo dependencies).
 - Supports both:
   1. A **public static `latest.json` manifest** (`version`, `download_url`, `sha256`, `release_url`, `notes`) configured in Settings.
-  2. **GitHub Releases API** (`https://api.github.com/repos/HishamSanjaq/chatgpt-keepgoing-rust/releases/latest`).
+  2. **GitHub Releases API** (`https://api.github.com/repos/HishamSanjag/chatgpt-keepgoing-rust/releases/latest`).
 - Verifies downloaded binaries against `SHA-256` (deletes the file automatically on mismatch) and saves them to `%LOCALAPPDATA%\AutoResume\updates\` without silent execution.
 - Optional private-repo access during testing uses the runtime environment variable `GPT_KEEPGOING_GITHUB_TOKEN` passed via stdin (`curl.exe --config -`) — never stored on disk, never placed in command-line arguments, and never embedded in the executable.
 
 ### Private Repository vs. Open-Source Distribution
 
-Because `https://github.com/HishamSanjaq/chatgpt-keepgoing-rust` is currently **private**, unauthenticated users cannot download releases or check the GitHub Releases API directly (`404`/`401`/`403`). You should **never** embed a GitHub Personal Access Token inside a distributed binary, because anyone can extract it.
+Because `https://github.com/HishamSanjag/chatgpt-keepgoing-rust` is currently **private**, unauthenticated users cannot download releases or check the GitHub Releases API directly (`404`/`401`/`403`). You should **never** embed a GitHub Personal Access Token inside a distributed binary, because anyone can extract it.
 
 Three safe options:
 

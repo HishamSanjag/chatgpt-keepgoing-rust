@@ -22,9 +22,9 @@ use crate::config::default_app_dir;
 
 pub const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const DEFAULT_GITHUB_RELEASES_API: &str =
-    "https://api.github.com/repos/HishamSanjaq/chatgpt-keepgoing-rust/releases/latest";
+    "https://api.github.com/repos/HishamSanjag/chatgpt-keepgoing-rust/releases/latest";
 pub const DEFAULT_RELEASES_PAGE: &str =
-    "https://github.com/HishamSanjaq/chatgpt-keepgoing-rust/releases";
+    "https://github.com/HishamSanjag/chatgpt-keepgoing-rust/releases";
 pub const ENV_GITHUB_TOKEN: &str = "GPT_KEEPGOING_GITHUB_TOKEN";
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
